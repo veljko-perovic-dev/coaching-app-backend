@@ -1,14 +1,16 @@
 # Bookings
 
-**The same hour can't be sold twice.** Two clients can ask for it in the same second. The code checks the calendar for both, sees it empty, and would save both. So the last word belongs to PostgreSQL:
+A coach sells time, so the worst thing this system could do is sell the same hour twice.
+
+Checking the calendar before saving looks like enough, but it isn't. When two clients request the same hour at the same moment, both checks find it free and both bookings are saved. It is the kind of bug that never shows up in testing and appears on the first busy day.
+
+That is why the guarantee lives in the database. PostgreSQL rejects any two active bookings of the same coach that overlap, no matter which part of the application tries to save them:
 
 ```sql
 EXCLUDE USING gist ("CoachId" WITH =, tstzrange("StartAt", "EndAt") WITH &&)
 WHERE ("Status" IN ('Requested', 'Confirmed') AND NOT "IsDeleted")
 ```
 
-One coach can't have two active bookings that overlap. The second client gets a 409 and picks another time. It is in [the migration](20261227225415_BookingRulesAndStatuses.cs) as SQL, because EF Core has no method for it.
+The first client gets the hour. The second gets a clear answer and can pick another time. EF Core has no method for this constraint, so it is written as SQL in [the migration](20261227225415_BookingRulesAndStatuses.cs).
 
-**The price is copied into [the booking](Booking.cs).** The coach can raise it tomorrow, and what was already agreed stays the same.
-
-**The status changes only in the right order.** A canceled booking can't be confirmed, and that rule is in the entity, so nobody can go around it.
+The agreement between a coach and a client is protected in the same spirit. The price is copied into [the booking](Booking.cs) when it is made, so raising it later never changes what was already agreed. A booking also moves only through valid states: once canceled, it can't be confirmed.

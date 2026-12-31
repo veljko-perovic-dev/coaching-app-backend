@@ -1,14 +1,16 @@
 # Error handling
 
-Errors are handled in one place. Services throw an exception, and [`GlobalExceptionHandler`](GlobalExceptionHandler.cs) decides the status code, writes the log and builds the response.
+An error message can help a user, or it can tell a stranger how the system is built. The difference is whether somebody wrote it on purpose.
 
-The important part is the line between expected errors and bugs:
+That is the line this project draws. An expected error, such as a wrong password or an hour that has just been taken, has [its own type](ExpectedException.cs) and a message written for the user. Anything else is a bug. The user gets a general answer, and the full details stay in the log.
 
-| | User sees | Log |
+| | The user sees | The log gets |
 |---|---|---|
-| **Expected:** wrong password, time already booked | The reason | Warning |
-| **Bug** or database failure | A general message | Error, with all details |
+| Expected error | The reason | A warning |
+| Bug or database failure | A general message | An error with all details |
 
-Expected errors have [their own types](ExpectedException.cs). I avoid `InvalidOperationException` for business rules, because EF Core throws it too and a bug would reach the user as their mistake.
+`InvalidOperationException` is never used for business rules, although it is the usual choice. EF Core throws the same type when a query is wrong, so a bug on the server would reach the user as their own mistake.
 
-Every response follows the [`ProblemDetails`](ProblemDetails.cs) standard and has a `traceId`, so a reported problem can be found in the log right away.
+Services only throw. [`GlobalExceptionHandler`](GlobalExceptionHandler.cs) decides the status code, writes the log and builds the response, so a new endpoint is covered from its first day.
+
+Every response follows the [`ProblemDetails`](ProblemDetails.cs) standard and carries a `traceId`. When a user reports a problem, that id leads straight to the request in the log.

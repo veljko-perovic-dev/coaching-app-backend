@@ -10,9 +10,10 @@ erDiagram
     Coaches ||--o{ Bookings : receives
 ```
 
-- **The person and the role are separate.** `UserProfile` has the name and the photo, `Coach` and `Client` only what that role needs.
-- **The service and the package are separate.** The service says what the coach does, [the package](CoachPackage.cs) how it is sold: one session, ten, or a month.
-- **Nothing is really deleted.** When a coach leaves, old bookings and reviews still need him, so the row is only hidden.
-- **Who changed what, and when,** is filled in [one place](AppDbContext.cs) for every table.
+The first question was what a coach really is. A person can change a photo, a coach can change a price, and a package can disappear from the offer. If all of that lived in one table, every small change would touch everything else.
 
-The [unique index on gyms](EntityConfigurations.cs) skips hidden rows. Without that, a deleted gym would keep its name forever.
+So the model separates what changes for different reasons. `UserProfile` is the person, while `Coach` and `Client` hold only what that role needs. The service describes what a coach does, and [the package](CoachPackage.cs) describes how it is sold: one session, ten sessions or a month.
+
+The second question was what happens when someone leaves. Old bookings and reviews still need that coach, so nothing is physically deleted. [`AppDbContext`](AppDbContext.cs) turns every delete into a hidden row and records who made the change and when. It happens in one place, for every table, including the ones that don't exist yet.
+
+Hidden rows bring a trap of their own. A deleted gym would keep its name reserved forever, and nobody would understand why a new one is refused. That is why [the unique index](EntityConfigurations.cs) counts only visible rows.

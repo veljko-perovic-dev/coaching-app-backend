@@ -1,8 +1,8 @@
 # Coaching app: backend
 
-Backend for an app where clients book sessions with coaches. My own project, still in progress.
+Backend for an app where clients find a coach, choose a package and book their sessions. It is my own project, still in progress.
 
-These are selected parts of the foundation. They are here to be read and don't build on their own.
+This repository shows selected parts of its foundation: the decisions that are easy to make at the start and expensive to change later. The files are here to be read and don't build on their own.
 
 **Stack:** .NET 9, FastEndpoints, EF Core, PostgreSQL, ASP.NET Core Identity, JWT, Serilog
 
@@ -10,11 +10,11 @@ These are selected parts of the foundation. They are here to be read and don't b
 |---|---|
 | [Data model](01-data-model) | Coaches, clients, packages and bookings |
 | [Unit of Work](02-unit-of-work) | Two databases, and always clear which one is changing |
-| [Error handling](03-error-handling) | Users see only messages that were written for them |
+| [Error handling](03-error-handling) | A bug never shows its details to the user |
 | [Registration](04-registration) | One registration, two databases |
 | [Bookings](05-bookings) | The same hour can't be sold twice |
-| [Login tokens](06-tokens) | A refresh token works only once |
-| [Slow queries](07-slow-queries) | I see them in the log before users notice |
+| [Login tokens](06-tokens) | A stolen token quickly becomes useless |
+| [Slow queries](07-slow-queries) | Found in the log before users notice them |
 
 ## Architecture
 
@@ -29,10 +29,10 @@ flowchart TB
     Infra --> Jobs[(Logs and jobs database)]
 ```
 
-Clean Architecture. Application works with interfaces like [`IAppUnitOfWork`](02-unit-of-work/IAppUnitOfWork.cs) and doesn't know which database is behind them.
+The project follows Clean Architecture. The business code says what it needs through interfaces such as [`IAppUnitOfWork`](02-unit-of-work/IAppUnitOfWork.cs), and never knows which database stands behind them.
 
-**A monolith, on purpose.** A booking needs the coach, the package and the client, and here that is one query. I am also working on this alone, and I would rather build features than maintain five services. If it grows, bookings, coaches and payments can become separate modules.
+**A monolith, on purpose.** A booking needs the coach, the package and the client. In one application that is a single query. In microservices it would be three network calls, and each of them can fail. Bookings, coaches and payments can become separate modules once there is a real reason for it.
 
-**Built for one country, ready for the next.** Ids are `Guid`, time is in UTC and every price has its currency, so adding a second country doesn't mean changing the data that is already there.
+**Built for one country, ready for the next.** Ids are `Guid`, time is stored in UTC and every price has its currency. None of that costs anything today, and all of it would be painful to add once there is real data.
 
-**FastEndpoints,** because every new feature is a new class, and what already works stays untouched.
+**One feature, one class.** With FastEndpoints, a new feature is a new class. What already works stays untouched.

@@ -1,9 +1,9 @@
 # Registration
 
-The account goes to one database, and the profile to another. One transaction can't cover both.
+Registration looks like the simplest feature in any application. Here it writes to two databases: the account goes to one and the profile to the other, and no single transaction can cover both.
 
-If saving the profile fails, [`AuthService`](AuthService.cs) deletes the account. Without that, the person would have an account that doesn't work and an email that is already taken.
+If the second write fails, the user is stuck. The account exists but doesn't work, and registering again is impossible because the email is already taken.
 
-The profile and the coach are in the same database, so they are saved together.
+[`AuthService`](AuthService.cs) handles that moment explicitly. When the profile can't be saved, it deletes the account and leaves everything as it was, so the user can simply try again. The profile and the coach are in the same database, so they are saved together and need no such care.
 
-Login gives the same answer for a wrong password and an unknown email. The real reason is only in the log.
+Login follows a rule of its own: a wrong password and an unknown email get the same answer. Otherwise anyone could find out who has an account here. The real reason is written only to the log.
