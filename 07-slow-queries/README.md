@@ -1,5 +1,6 @@
 # Slow queries
 
-A query that is fast with a hundred rows can be slow with a hundred thousand. I want to find that out from the log, not from users.
+A search for coaches is fast with a hundred of them and can be slow with a hundred thousand. That should show up in the log before users start to complain.
 
-[`DatabasePerformanceInterceptor`](DatabasePerformanceInterceptor.cs) measures every query. Over one second is a warning, over two is an error. It is added once for each database, so new queries are covered too.
+- **[Every query is measured](DatabasePerformanceInterceptor.cs).** Over one second is a warning, over two is an error.
+- **New queries are covered too.** The interceptor is added once for each database, so nobody has to remember it.
