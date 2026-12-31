@@ -33,8 +33,6 @@ Clean Architecture. Application works with interfaces like [`IAppUnitOfWork`](02
 
 **A monolith, on purpose.** A booking needs the coach, the package and the client, and here that is one query. I am also working on this alone, and I would rather build features than maintain five services. If it grows, bookings, coaches and payments can become separate modules.
 
-**Some things are hard to change later,** so they are there from the start: `Guid` ids, time in UTC, a currency next to every price, and accounts in their own database.
-
-**The rest can wait.** There is no cache, because PostgreSQL handles this number of coaches easily. All coaches are in one time zone for now.
+**Built for one country, ready for the next.** Ids are `Guid`, time is in UTC and every price has its currency, so adding a second country doesn't mean changing the data that is already there.
 
 **FastEndpoints,** because every new feature is a new class, and what already works stays untouched.
