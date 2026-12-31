@@ -1,8 +1,8 @@
 # Coaching app: backend
 
-Backend for an app where clients find a coach, choose a package and book their sessions. It is my own project, still in progress.
+Backend for an app where clients find a coach and book their sessions. My own project, still in progress.
 
-This repository shows selected parts of its foundation: the decisions that are easy to make at the start and expensive to change later. The files are here to be read and don't build on their own.
+These are selected parts of its foundation. They are here to be read and don't build on their own.
 
 **Stack:** .NET 9, FastEndpoints, EF Core, PostgreSQL, ASP.NET Core Identity, JWT, Serilog
 
@@ -29,10 +29,6 @@ flowchart TB
     Infra --> Jobs[(Logs and jobs database)]
 ```
 
-The project follows Clean Architecture. The business code says what it needs through interfaces such as [`IAppUnitOfWork`](02-unit-of-work/IAppUnitOfWork.cs), and never knows which database stands behind them.
+**A monolith, on purpose.** A booking needs the coach, the package and the client. Here that is one query. In microservices it would be three calls, and each of them can fail.
 
-**A monolith, on purpose.** A booking needs the coach, the package and the client. In one application that is a single query. In microservices it would be three network calls, and each of them can fail. Bookings, coaches and payments can become separate modules once there is a real reason for it.
-
-**Built for one country, ready for the next.** Ids are `Guid`, time is stored in UTC and every price has its currency. None of that costs anything today, and all of it would be painful to add once there is real data.
-
-**One feature, one class.** With FastEndpoints, a new feature is a new class. What already works stays untouched.
+**Built for one country, ready for the next.** `Guid` ids, time in UTC and a currency next to every price cost nothing today, and would be painful to add later.
