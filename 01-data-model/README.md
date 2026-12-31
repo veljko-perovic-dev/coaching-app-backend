@@ -14,5 +14,3 @@ erDiagram
 - **The service and the package are separate.** The service says what the coach does, [the package](CoachPackage.cs) how it is sold: one session, ten, or a month.
 - **Nothing is really deleted.** When a coach leaves, old bookings and reviews still need him, so the row is only hidden.
 - **Who changed what, and when,** is filled in [one place](AppDbContext.cs) for every table.
-
-The [unique index on gyms](EntityConfigurations.cs) skips hidden rows. Without that, a deleted gym would keep its name forever.
