@@ -1,6 +1,6 @@
 # Data model
 
-A coach is also a person, sells packages and gets booked. These are kept apart, so a new price or a new photo never touches the rest.
+A coach offers services, sells them as packages, and clients book them. Each of these has its own table, so changing a price doesn't touch the coach's profile or old bookings.
 
 ```mermaid
 erDiagram
