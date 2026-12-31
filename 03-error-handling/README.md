@@ -1,11 +1,14 @@
 # Error handling
 
-Services just throw. [One handler](GlobalExceptionHandler.cs) turns that into a response and writes the log, so there is no `try/catch` in the endpoints.
+Errors are handled in one place. Services throw an exception, and [`GlobalExceptionHandler`](GlobalExceptionHandler.cs) decides the status code, writes the log and builds the response.
 
-The main decision is that expected errors have [their own types](ExpectedException.cs): a wrong password, a booking that doesn't exist, a time that was just taken. I wrote those messages, so the user can see them. Everything else goes to the log, and the user gets a general message.
+The important part is the line between expected errors and bugs:
 
-I don't use `InvalidOperationException` for business rules. EF Core throws it too, so a bug would look like the user's mistake.
+| | User sees | Log |
+|---|---|---|
+| **Expected:** wrong password, time already booked | The reason | Warning |
+| **Bug** or database failure | A general message | Error, with all details |
 
-Expected errors are warnings in the log. If every wrong password was an error, nobody would look at the errors anymore.
+Expected errors have [their own types](ExpectedException.cs). I avoid `InvalidOperationException` for business rules, because EF Core throws it too and a bug would reach the user as their mistake.
 
-All responses are [`ProblemDetails`](ProblemDetails.cs) with a `traceId`. The user sends it to me, and I find the request.
+Every response follows the [`ProblemDetails`](ProblemDetails.cs) standard and has a `traceId`, so a reported problem can be found in the log right away.
