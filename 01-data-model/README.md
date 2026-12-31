@@ -1,5 +1,7 @@
 # Data model
 
+A coach is also a person, sells packages and gets booked. These are kept apart, so a new price or a new photo never touches the rest.
+
 ```mermaid
 erDiagram
     UserProfiles ||--o| Clients : "is a"
