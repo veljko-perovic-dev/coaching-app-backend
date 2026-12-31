@@ -1,9 +1,8 @@
 # Registration
 
-The account goes to one database, and the profile to another. One transaction can't cover both.
+Signing up creates an account in one database and a profile in another, and one transaction can't cover both.
 
-If saving the profile fails, [`AuthService`](AuthService.cs) deletes the account. Without that, the person would have an account that doesn't work and an email that is already taken.
+- **If the profile fails, [the account is deleted too](AuthService.cs).** Otherwise the user would have an account that doesn't work and an email that is already taken.
+- **Login never says what was wrong.** A wrong password and an unknown email get the same answer, so nobody can check who has an account here.
 
-The profile and the coach are in the same database, so they are saved together.
-
-Login gives the same answer for a wrong password and an unknown email. The real reason is only in the log.
+The real reason for a failed login is only in the log.
