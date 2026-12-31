@@ -1,7 +1,8 @@
 # Unit of Work
 
-There are two databases, one for accounts and one for everything else. Each has its own unit of work, so it's always clear which one I am changing: [`AppUnitOfWork`](AppUnitOfWork.cs) or [`IdentityUnitOfWork`](IdentityUnitOfWork.cs).
+A new coach means two rows: a profile and a coach. If only one of them is saved, the account is useless.
 
-[Repositories](GenericRepository.cs) only prepare changes and never save. A service adds a profile and a coach, calls `SaveChangesAsync` once, and either both are saved or none.
+- **[Repositories](GenericRepository.cs) never save.** They only prepare changes, and the service saves everything at once. Either all of it is stored or none.
+- **Each database has its own unit of work.** Accounts go through [`IdentityUnitOfWork`](IdentityUnitOfWork.cs) and everything else through [`AppUnitOfWork`](AppUnitOfWork.cs), so it's always clear which one is changing.
 
-EF Core often doesn't say which row caused a failed save, so [`UnitOfWork`](UnitOfWork.cs) adds that to the error.
+When [a save fails](UnitOfWork.cs), the error lists the rows that were being saved. EF Core often leaves that out.
